@@ -783,10 +783,18 @@ async function setupPushNotifications(driverId) {
     const time =
       ride.time || "-";
 
-    const tripTypeLabel = ride.tripType === "round_trip" ? "যাওয়া–আসা (আপ-ডাউন)" : "শুধু যাওয়া";
-    const returnWaitLabel = ride.tripType === "round_trip" && ride.returnAfterHours
-      ? `গন্তব্যে ${ride.returnAfterHours} ঘণ্টা থাকার পর ফিরবেন`
-      : "";
+    const tripTypeLabel = ride.tripType === "round_trip"
+      ? "আসা-যাওয়া / Round Trip"
+      : "শুধু যাওয়া / One Way";
+    const returnWaitLabel = (() => {
+      if (ride.tripType !== "round_trip") return "";
+      if (ride.returnDurationValue && ride.returnDurationUnit) {
+        const unitLabel = ride.returnDurationUnit === "minutes" ? "মিনিট / minutes" : "ঘণ্টা / hours";
+        return `গন্তব্যে ${ride.returnDurationValue} ${unitLabel} থাকার পর ফিরবেন / Return after stay`;
+      }
+      if (ride.returnAfterHours) return `গন্তব্যে ${ride.returnAfterHours} ঘণ্টা থাকার পর ফিরবেন`;
+      return "";
+    })();
 
     const note =
       ride.note || "কোনো Note নেই";
